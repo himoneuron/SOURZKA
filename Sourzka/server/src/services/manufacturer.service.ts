@@ -1,5 +1,6 @@
 // services/manufacturer.service.ts
 import { UserService } from "./User.service";
+import { GstClientService } from "./gst.service";
 import type { SigninInput, SignupInput } from "../schemas/user.schemas";
 import type {
   OnboardingInput,
@@ -13,8 +14,15 @@ export class ManufacturerService extends UserService {
   
   static async verifyAndStoreGstinDetails(userId: string, gstin: string): Promise<{ success: boolean; message: string; name?: string }> {
   try {
-    // TODO: Replace with actual GSTIN verification logic
-    const verifiedName = "Sample Manufacturer Pvt Ltd"; // e.g., from external API
+    const gstClientService = new GstClientService();
+    const verifiedName = await gstClientService.getTaxpayerNameByGstin(gstin);
+
+    if (!verifiedName) {
+      return {
+        success: false,
+        message: "GSTIN could not be verified or taxpayer name not found.",
+      };
+    }
 
     const manufacturer = await prisma.manufacturer.findUnique({
       where: { userId },
